@@ -35,6 +35,22 @@ button.sec{background:transparent;color:var(--accent);border:1px solid var(--acc
 .items{display:flex;justify-content:space-between;color:var(--sub);margin-top:10px;font-size:.95rem}
 .actions{margin-top:12px}
 .err{color:var(--danger);min-height:1.4em}
+.actions{display:flex;gap:8px}
+.summary{margin-top:14px}
+.summary h3{font-size:1rem;margin:0 0 4px}
+.srow{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.srow span:first-child{flex:1;overflow-wrap:anywhere}
+.srow span:nth-child(2){width:56px;text-align:center}
+.srow span:last-child{min-width:100px;text-align:right}
+.print-only{display:none}
+@media print{
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#000;--sub:#444;--line:#bbb;--total:#fff}
+body{padding:0}
+.top,.status,#app section:not(#saleSection),#saleSection h2,#sale,.actions{display:none!important}
+#saleSection{border:0;padding:0}
+.print-only{display:block}
+.total{border-top:2px solid #000;border-radius:0;padding:10px 0}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -64,12 +80,14 @@ button.sec{background:transparent;color:var(--accent);border:1px solid var(--acc
       </form>
     </section>
 
-    <section>
+    <section id="saleSection">
       <h2>2. Enter quantities</h2>
+      <div class="print-only"><h1>Phone order summary</h1><p id="printDate"></p></div>
       <div id="sale"></div>
+      <div class="summary" aria-live="polite"><h3>Selected models</h3><div id="summary"></div></div>
       <div class="items"><span>Phones in total</span><span id="count">0</span></div>
       <div class="total"><span>Total</span><span id="total">0</span></div>
-      <div class="actions"><button class="sec" id="clear" type="button">Clear quantities</button></div>
+      <div class="actions"><button class="sec" id="clear" type="button">Clear quantities</button><button id="print" type="button">Print</button></div>
     </section>
   </div>
 </main>
@@ -137,13 +155,15 @@ function renderSale(){
   updateTotals();
 }
 function updateTotals(){
-  var total=0,count=0;
+  var total=0,count=0,sum=$("summary");sum.textContent="";
   state.models.forEach(function(m){
     var q=state.qty[m.id]||0,sub=q*m.price;total+=sub;count+=q;
+    if(q){var row=el("div","srow");row.appendChild(el("span","",m.name||"Unnamed model"));row.appendChild(el("span","","× "+q));row.appendChild(el("span","",money(sub)));sum.appendChild(row);}
     var s=sale.querySelector('[data-sub="'+m.id+'"]');if(s)s.textContent=q?money(sub):"";
     var nm=sale.querySelector('.name[data-id="'+m.id+'"]');
     if(nm){nm.firstChild.nodeValue=m.name||"Unnamed model";nm.lastChild.textContent=money(m.price)+" each";}
   });
+  if(!count)sum.appendChild(el("p","empty","No phones selected yet."));
   $("count").textContent=count;$("total").textContent=money(total);
 }
 $("cur").addEventListener("input",function(){state.cur=$("cur").value;save();updateTotals();});
@@ -153,6 +173,9 @@ $("add").addEventListener("submit",function(e){
   state.models.push({id:"m"+Date.now()+Math.floor(Math.random()*1000),name:name,price:Number(p.value)||0});
   n.value="";p.value="";save();renderList();renderSale();n.focus();
 });
+function stampDate(){$("printDate").textContent=new Date().toLocaleString();}
+window.addEventListener("beforeprint",stampDate);
+$("print").addEventListener("click",function(){stampDate();window.print();});
 $("clear").addEventListener("click",function(){state.qty={};save();renderSale();});
 $("loginForm").addEventListener("submit",function(e){
   e.preventDefault();pw=$("pw").value;$("err").textContent="";
