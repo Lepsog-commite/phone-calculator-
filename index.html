@@ -22,8 +22,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline
 button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 button.ghost{background:transparent;color:var(--danger);padding:10px}
 button.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.status{color:var(--sub);font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.status{color:var(--sub);font-size:.9rem;margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;background:transparent;color:var(--accent);border:1px solid var(--accent);padding:12px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 .cur{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:.95rem;margin-bottom:12px}
 .cur input{width:90px}
 .empty{color:var(--sub);margin:4px 0 12px}
@@ -35,23 +38,16 @@ button.sec{background:transparent;color:var(--accent);border:1px solid var(--acc
 .items{display:flex;justify-content:space-between;color:var(--sub);margin-top:10px;font-size:.95rem}
 .actions{margin-top:12px}
 .err{color:var(--danger);min-height:1.4em}
-.actions{display:flex;gap:8px}
-.summary{margin-top:14px}
-.summary h3{font-size:1rem;margin:0 0 4px}
-.srow{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.srow span:first-child{flex:1;overflow-wrap:anywhere}
-.srow span:nth-child(2){width:56px;text-align:center}
-.srow span:last-child{min-width:100px;text-align:right}
-.print-only{display:none}
-@media print{
-:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#000;--sub:#444;--line:#bbb;--total:#fff}
-body{padding:0}
-.top,.status,#app section:not(#saleSection),#saleSection h2,#sale,.actions{display:none!important}
-#saleSection{border:0;padding:0}
-.print-only{display:block}
-.total{border-top:2px solid #000;border-radius:0;padding:10px 0}
-}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--total);border-radius:10px;padding:10px;text-align:center;color:var(--sub);font-size:.9rem}
+.stat b{display:block;font-size:1.4rem;color:var(--ink)}
+.sline{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sline .n{flex:1;overflow-wrap:anywhere}
+.sline .q{width:60px;text-align:center}
+.sline .a{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pdate{display:none;color:var(--sub);margin:0 0 10px}
 [hidden]{display:none!important}
+@media print{body{background:#fff;color:#000;padding:0}.top,.status,.tabs,.noprint,#login,#sec-prices,#sec-qty{display:none!important}section{border:0;padding:0;margin:0;background:#fff}.pdate{display:block}.stat,.total{background:#fff;border:1px solid #000;color:#000}.stat b,.sline,.sline .n{color:#000}.sline{border-bottom:1px solid #999}}
 </style>
 </head>
 <body>
@@ -69,34 +65,57 @@ body{padding:0}
     <div class="top"><h1>Phone price calculator</h1><button class="sec" id="out" type="button">Sign out</button></div>
     <p class="status" id="status" aria-live="polite"></p>
 
-    <section>
-      <h2>1. Models and prices</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tab-iphone" role="tab" type="button" aria-selected="true">iPhone</button>
+      <button class="tab" id="tab-samsung" role="tab" type="button" aria-selected="false">Samsung</button>
+    </div>
+
+    <section id="sec-prices">
+      <h2 id="hPrices">1. Models and prices</h2>
       <div class="cur"><label for="cur">Currency symbol</label><input id="cur" maxlength="5" placeholder="e.g. $"></div>
       <div id="list"></div>
       <form id="add" class="row">
-        <input class="grow" id="newName" placeholder="Model, e.g. iPhone 13 128GB" aria-label="Model name">
+        <input class="grow" id="newName" aria-label="Model name">
         <input class="price" id="newPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Price" aria-label="Price">
         <button type="submit">Add</button>
       </form>
     </section>
 
-    <section id="saleSection">
-      <h2>2. Enter quantities</h2>
-      <div class="print-only"><h1>Phone order summary</h1><p id="printDate"></p></div>
+    <section id="sec-qty">
+      <h2 id="hQty">2. Enter quantities</h2>
       <div id="sale"></div>
-      <div class="summary" aria-live="polite"><h3>Selected models</h3><div id="summary"></div></div>
       <div class="items"><span>Phones in total</span><span id="count">0</span></div>
       <div class="total"><span>Total</span><span id="total">0</span></div>
-      <div class="actions"><button class="sec" id="clear" type="button">Clear quantities</button><button id="print" type="button">Print</button></div>
+      <div class="actions"><button class="sec" id="clear" type="button">Clear quantities</button></div>
+    </section>
+
+    <section id="sec-sum">
+      <h2 id="hSum">3. Summary</h2>
+      <p class="pdate" id="pdate"></p>
+      <div class="stats">
+        <div class="stat"><b id="sModels">0</b>Models selected</div>
+        <div class="stat"><b id="sPhones">0</b>Phones in total</div>
+      </div>
+      <div id="sumList"></div>
+      <div class="total"><span>Total</span><span id="sTotal">0</span></div>
+      <div class="actions noprint"><button id="print" type="button">Print</button></div>
     </section>
   </div>
 </main>
 
 <script>
 (function(){
-var PK="phone-calc-pw",state={cur:"",models:[],qty:{}},pw="",timer=null,dirty=false;
+var PK="phone-calc-pw",BRANDS={iphone:"iPhone",samsung:"Samsung"},HINT={iphone:"Model, e.g. iPhone 13 128GB",samsung:"Model, e.g. Galaxy S23 128GB"};
+var state=norm(null),tab="iphone",pw="",timer=null,dirty=false;
 var $=function(i){return document.getElementById(i)};
 var list=$("list"),sale=$("sale");
+function S(){return state.sets[tab];}
+function norm(d){
+  var o={cur:(d&&d.cur)||"",sets:{iphone:{models:[],qty:{}},samsung:{models:[],qty:{}}}};
+  if(d&&d.sets){Object.keys(o.sets).forEach(function(k){var s=d.sets[k];if(s)o.sets[k]={models:Array.isArray(s.models)?s.models:[],qty:s.qty||{}};});}
+  else if(d&&Array.isArray(d.models)){o.sets.iphone={models:d.models,qty:d.qty||{}};}
+  return o;
+}
 function api(method,body){
   return fetch("/api/data",{method:method,headers:{"Content-Type":"application/json","x-password":pw},body:body?JSON.stringify(body):undefined}).then(function(r){
     if(r.status===401)throw new Error("auth");
@@ -105,16 +124,19 @@ function api(method,body){
   });
 }
 function setStatus(t){$("status").textContent=t;}
-function norm(d){return{cur:(d&&d.cur)||"",models:(d&&Array.isArray(d.models))?d.models:[],qty:(d&&d.qty)||{}};}
 function showLogin(msg){$("app").hidden=true;$("login").hidden=false;$("err").textContent=msg||"";}
+function everything(){
+  var b=BRANDS[tab];
+  $("hPrices").textContent="1. "+b+" models and prices";$("hQty").textContent="2. Enter "+b+" quantities";$("hSum").textContent="3. "+b+" summary";
+  $("newName").placeholder=HINT[tab];
+  ["iphone","samsung"].forEach(function(k){$("tab-"+k).setAttribute("aria-selected",k===tab?"true":"false");});
+  $("cur").value=state.cur;renderList();renderSale();
+}
 function load(first){
   return api("GET").then(function(r){
     if(r.data){state=norm(r.data);}
-    else if(first){
-      try{var o=JSON.parse(localStorage.getItem("phone-calc-v1"));if(o&&o.models){state=norm(o);save();}}catch(e){}
-    }
-    $("login").hidden=true;$("app").hidden=false;
-    $("cur").value=state.cur;renderList();renderSale();
+    else if(first){try{var o=JSON.parse(localStorage.getItem("phone-calc-v1"));if(o&&o.models){state=norm(o);save();}}catch(e){}}
+    $("login").hidden=true;$("app").hidden=false;everything();
     if(!dirty)setStatus("Saved ✓");
   });
 }
@@ -128,55 +150,68 @@ function save(){
 function money(n){var t=(Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});return(state.cur?state.cur+" ":"")+t;}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function renderList(){
-  list.textContent="";
-  if(!state.models.length){list.appendChild(el("p","empty","No models yet. Add your first model and its price below."));return;}
-  state.models.forEach(function(m){
+  list.textContent="";var set=S();
+  if(!set.models.length){list.appendChild(el("p","empty","No "+BRANDS[tab]+" models yet. Add your first model and its price below."));return;}
+  set.models.forEach(function(m){
     var r=el("div","row"),n=el("input","grow");n.value=m.name;n.setAttribute("aria-label","Model name");
     n.addEventListener("input",function(){m.name=n.value;save();updateTotals();});
     var pr=el("input","price");pr.type="number";pr.min="0";pr.step="any";pr.inputMode="decimal";pr.value=m.price;pr.setAttribute("aria-label","Price for "+m.name);
     pr.addEventListener("input",function(){m.price=Number(pr.value)||0;save();updateTotals();});
     var d=el("button","ghost","Delete");d.type="button";
-    d.addEventListener("click",function(){state.models=state.models.filter(function(x){return x.id!==m.id;});delete state.qty[m.id];save();renderList();renderSale();});
+    d.addEventListener("click",function(){set.models=set.models.filter(function(x){return x.id!==m.id;});delete set.qty[m.id];save();renderList();renderSale();});
     r.appendChild(n);r.appendChild(pr);r.appendChild(d);list.appendChild(r);
   });
 }
 function renderSale(){
-  sale.textContent="";
-  if(!state.models.length){sale.appendChild(el("p","empty","Add models above, then enter how many of each phone."));updateTotals();return;}
-  state.models.forEach(function(m){
+  sale.textContent="";var set=S();
+  if(!set.models.length){sale.appendChild(el("p","empty","Add models above, then enter how many of each phone."));updateTotals();return;}
+  set.models.forEach(function(m){
     var r=el("div","line"),nm=el("div","name");
     nm.appendChild(document.createTextNode(m.name||"Unnamed model"));nm.appendChild(el("div","unit",""));nm.dataset.id=m.id;
     var q=el("input","qty");q.type="number";q.min="0";q.step="1";q.inputMode="numeric";q.placeholder="0";
-    q.value=state.qty[m.id]||"";q.setAttribute("aria-label","Quantity of "+m.name);
-    q.addEventListener("input",function(){var v=Math.max(0,Math.floor(Number(q.value)||0));if(v)state.qty[m.id]=v;else delete state.qty[m.id];save();updateTotals();});
+    q.value=set.qty[m.id]||"";q.setAttribute("aria-label","Quantity of "+m.name);
+    q.addEventListener("input",function(){var v=Math.max(0,Math.floor(Number(q.value)||0));if(v)set.qty[m.id]=v;else delete set.qty[m.id];save();updateTotals();});
     var s=el("div","sub","");s.dataset.sub=m.id;
     r.appendChild(nm);r.appendChild(q);r.appendChild(s);sale.appendChild(r);
   });
   updateTotals();
 }
 function updateTotals(){
-  var total=0,count=0,sum=$("summary");sum.textContent="";
-  state.models.forEach(function(m){
-    var q=state.qty[m.id]||0,sub=q*m.price;total+=sub;count+=q;
-    if(q){var row=el("div","srow");row.appendChild(el("span","",m.name||"Unnamed model"));row.appendChild(el("span","","× "+q));row.appendChild(el("span","",money(sub)));sum.appendChild(row);}
+  var set=S(),total=0,count=0;
+  set.models.forEach(function(m){
+    var q=set.qty[m.id]||0,sub=q*m.price;total+=sub;count+=q;
     var s=sale.querySelector('[data-sub="'+m.id+'"]');if(s)s.textContent=q?money(sub):"";
     var nm=sale.querySelector('.name[data-id="'+m.id+'"]');
     if(nm){nm.firstChild.nodeValue=m.name||"Unnamed model";nm.lastChild.textContent=money(m.price)+" each";}
   });
-  if(!count)sum.appendChild(el("p","empty","No phones selected yet."));
   $("count").textContent=count;$("total").textContent=money(total);
+  renderSummary(total,count);
 }
+function renderSummary(total,count){
+  var l=$("sumList");l.textContent="";var picked=0,set=S();
+  set.models.forEach(function(m){
+    var q=set.qty[m.id]||0;if(!q)return;picked++;
+    var r=el("div","sline");
+    r.appendChild(el("div","n",m.name||"Unnamed model"));
+    r.appendChild(el("div","q","× "+q));
+    r.appendChild(el("div","a",money(q*m.price)));
+    l.appendChild(r);
+  });
+  if(!picked)l.appendChild(el("p","empty","No models selected yet."));
+  $("sModels").textContent=picked;$("sPhones").textContent=count;$("sTotal").textContent=money(total);
+}
+function stamp(){$("pdate").textContent=BRANDS[tab]+" sales summary, "+new Date().toLocaleString();}
+window.addEventListener("beforeprint",stamp);
+$("print").addEventListener("click",function(){stamp();window.print();});
+["iphone","samsung"].forEach(function(k){$("tab-"+k).addEventListener("click",function(){tab=k;everything();});});
 $("cur").addEventListener("input",function(){state.cur=$("cur").value;save();updateTotals();});
 $("add").addEventListener("submit",function(e){
   e.preventDefault();var n=$("newName"),p=$("newPrice"),name=n.value.trim();
   if(!name){n.focus();return;}if(p.value===""){p.focus();return;}
-  state.models.push({id:"m"+Date.now()+Math.floor(Math.random()*1000),name:name,price:Number(p.value)||0});
+  S().models.push({id:"m"+Date.now()+Math.floor(Math.random()*1000),name:name,price:Number(p.value)||0});
   n.value="";p.value="";save();renderList();renderSale();n.focus();
 });
-function stampDate(){$("printDate").textContent=new Date().toLocaleString();}
-window.addEventListener("beforeprint",stampDate);
-$("print").addEventListener("click",function(){stampDate();window.print();});
-$("clear").addEventListener("click",function(){state.qty={};save();renderSale();});
+$("clear").addEventListener("click",function(){S().qty={};save();renderSale();});
 $("loginForm").addEventListener("submit",function(e){
   e.preventDefault();pw=$("pw").value;$("err").textContent="";
   load(true).then(function(){try{localStorage.setItem(PK,pw);}catch(x){}})
@@ -185,7 +220,7 @@ $("loginForm").addEventListener("submit",function(e){
 $("out").addEventListener("click",function(){try{localStorage.removeItem(PK);}catch(e){}location.reload();});
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="visible"&&pw&&!dirty){
-    api("GET").then(function(r){if(r.data&&JSON.stringify(norm(r.data))!==JSON.stringify(state)){state=norm(r.data);$("cur").value=state.cur;renderList();renderSale();}}).catch(function(){});
+    api("GET").then(function(r){if(r.data&&JSON.stringify(norm(r.data))!==JSON.stringify(state)){state=norm(r.data);everything();}}).catch(function(){});
   }
 });
 try{pw=localStorage.getItem(PK)||"";}catch(e){}
@@ -195,3 +230,4 @@ else showLogin("");
 </script>
 </body>
 </html>
+
