@@ -46,8 +46,9 @@ button.sec{background:transparent;color:var(--accent);border:1px solid var(--acc
 .sline .q{width:60px;text-align:center}
 .sline .a{width:110px;text-align:right;font-variant-numeric:tabular-nums}
 .pdate{display:none;color:var(--sub);margin:0 0 10px}
+#sec-sum .total{background:#ffe97a;color:#000;border:2px solid #000;font-size:1.5rem}
 [hidden]{display:none!important}
-@media print{body{background:#fff;color:#000;padding:0}.top,.status,.tabs,.noprint,#login,#sec-prices,#sec-qty{display:none!important}section{border:0;padding:0;margin:0;background:#fff}.pdate{display:block}.stat,.total{background:#fff;border:1px solid #000;color:#000}.stat b,.sline,.sline .n{color:#000}.sline{border-bottom:1px solid #999}}
+@media print{body{background:#fff;color:#000;padding:0}.top,.status,.tabs,.noprint,#login,#sec-prices,#sec-qty,#hSum{display:none!important}section{border:0;padding:0;margin:0;background:#fff}.pdate{display:block}.stat,.total{background:#fff;border:1px solid #000;color:#000}#sec-sum .total{background:#ffe97a;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stat b,.sline,.sline .n{color:#000}.sline{border-bottom:1px solid #999}}
 </style>
 </head>
 <body>
@@ -200,7 +201,7 @@ function renderSummary(total,count){
   if(!picked)l.appendChild(el("p","empty","No models selected yet."));
   $("sModels").textContent=picked;$("sPhones").textContent=count;$("sTotal").textContent=money(total);
 }
-function stamp(){$("pdate").textContent=BRANDS[tab]+" sales summary, "+new Date().toLocaleString();}
+function stamp(){$("pdate").textContent=new Date().toLocaleString();}
 window.addEventListener("beforeprint",stamp);
 $("print").addEventListener("click",function(){stamp();window.print();});
 ["iphone","samsung"].forEach(function(k){$("tab-"+k).addEventListener("click",function(){tab=k;everything();});});
@@ -230,4 +231,5 @@ else showLogin("");
 </script>
 </body>
 </html>
+
 
